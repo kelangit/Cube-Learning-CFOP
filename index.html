@@ -1954,7 +1954,7 @@
     const dy = e.clientY - lastY;
     lastX = e.clientX;
     lastY = e.clientY;
-    camYaw -= dx * 0.0085;
+    camYaw += dx * 0.0085;
     camPitch = Math.max(-1.25, Math.min(1.42, camPitch + dy * 0.0085));
     if (!activeAnim) renderCube();
   });
