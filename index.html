@@ -39,12 +39,12 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   html, body {
-    height: 100%;
+    min-height: 100%;
     background: var(--bg);
     color: var(--text);
     font-family: var(--font);
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   button, input { font-family: inherit; color: inherit; }
@@ -646,26 +646,50 @@
     .main {
       grid-template-columns: 1fr;
     }
+    .stage {
+      order: 1;
+      scroll-margin-top: 10px;
+    }
     .sidebar {
+      order: 2;
       border-right: none;
-      border-bottom: 1px solid var(--border);
-      max-height: 230px;
-      flex-direction: row;
+      border-top: 1px solid var(--border);
+      border-bottom: none;
+      max-height: none;
+      flex-direction: column;
       gap: 16px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 10px 12px;
+      overflow: visible;
+      padding: 14px 12px 28px;
     }
     .sidebar > div {
-      flex-shrink: 0;
-      min-width: 220px;
+      min-width: 0;
     }
     .pattern-list {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 4px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
     }
-    .viewport { min-height: 280px; }
+    .pattern-card {
+      padding: 8px;
+      gap: 8px;
+      border-color: var(--border);
+      background: var(--surface-2);
+    }
+    .pattern-svg {
+      width: 38px;
+      height: 38px;
+    }
+    .pattern-name {
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    .pattern-sub {
+      font-size: 10px;
+    }
+    .viewport {
+      min-height: 280px;
+      max-height: 380px;
+    }
   }
 
   @media (max-width: 560px) {
@@ -674,6 +698,12 @@
     .stage { padding: 12px; gap: 10px; }
     .dock { padding: 12px; }
     .hud-legend { display: none; }
+  }
+
+  @media (max-width: 390px) {
+    .pattern-list {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 </head>
@@ -1744,7 +1774,7 @@
     stepForward(true);
   }
 
-  function selectAlgo(algoId) {
+  function selectAlgo(algoId, scrollOnMobile) {
     const found = ALGORITHMS.find((a) => a.id === algoId);
     if (!found) return;
     stopPlayback();
@@ -1761,6 +1791,10 @@
     renderLegend();
     renderCube();
     updateUI();
+    if (scrollOnMobile && window.innerWidth <= 900) {
+      const stageEl = document.querySelector(".stage");
+      if (stageEl) stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   // =========================================================================
@@ -1792,7 +1826,7 @@
     }).join("");
 
     sidebarEl.querySelectorAll(".pattern-card").forEach((btn) => {
-      btn.addEventListener("click", () => selectAlgo(btn.dataset.algoId));
+      btn.addEventListener("click", () => selectAlgo(btn.dataset.algoId, true));
     });
   }
 
